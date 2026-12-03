@@ -1,0 +1,15 @@
+---
+layout: post
+title: "현생에 치여 사느라 게임도 못하던 내게 친구가 보낸 편지"
+date: 2026-12-03 00:00:00
+preview: /photo/261203_bruce_thumb.jpg
+published: true
+short: "on"
+---
+
+<img src="/photo/261203_bruce1.PNG" width="1000">
+<img src="/photo/261203_bruce2.PNG" width="1000">
+<img src="/photo/261203_bruce3.PNG" width="1000">
+<img src="/photo/261203_bruce4.PNG" width="1000">
+
+바빠도 딸과의 행복한 시간까지도 회사에 빼앗기지는 말아라..
