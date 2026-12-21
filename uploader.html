@@ -297,6 +297,25 @@
     transition: all .15s;
   }
   .btn-add-link:hover { border-color: #1a1a1a; color: #1a1a1a; background: #fafafa; }
+  .btn-browse { font-size: 14px; }
+  .btn-browse:hover { border-color: #1a1a1a; color: #1a1a1a; background: #fafafa; }
+
+  /* ── 썸네일 ── */
+  .thumb-box { margin-top: 14px; display: flex; gap: 14px; align-items: flex-start; }
+  .thumb-box canvas { width: 140px; height: 140px; border-radius: 8px; background: #f0f2f5; flex-shrink: 0; }
+  .thumb-side { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #888; }
+  .thumb-side button { padding: 6px 12px; border: 1.5px solid #ccc; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .thumb-side button.on { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+  .img-grid.picking .img-tile { border-color: #f59e0b; border-style: dashed; }
+
+  /* ── 파일 탐색기 ── */
+  #browser { border: none; border-radius: 14px; padding: 0; width: min(560px, 90vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  #browser::backdrop { background: rgba(0,0,0,.35); }
+  .br-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #eee; font-size: 13px; font-weight: 600; }
+  .br-head span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .br-list { max-height: 60vh; overflow-y: auto; padding: 6px 0; }
+  .br-item { padding: 8px 18px; font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .br-item:hover { background: #f0f2f5; }
 </style>
 </head>
 <body>
@@ -367,7 +386,24 @@
     <div class="selected-list" id="selectedList">
       <span class="empty">선택된 이미지 없음</span>
     </div>
+
+    <div class="thumb-box">
+      <canvas id="thumbCanvas" width="1000" height="1000"></canvas>
+      <div class="thumb-side">
+        <button type="button" id="thumbPickBtn" onclick="toggleThumbMode()">★ 썸네일 지정</button>
+        <button type="button" onclick="clearThumb()">해제</button>
+        <span id="thumbName">버튼을 누른 뒤 이미지를 클릭하면<br>1:1 + 테두리 썸네일을 만듭니다</span>
+      </div>
+    </div>
   </div>
+
+  <dialog id="browser">
+    <div class="br-head">
+      <span id="brPath">photo/</span>
+      <button class="btn-del-link" type="button" onclick="document.getElementById('browser').close()">×</button>
+    </div>
+    <div class="br-list" id="brList"></div>
+  </dialog>
 
   <!-- ── 하단 액션 바 ── -->
   <div class="action-bar">
@@ -393,6 +429,7 @@ function addLinkRow(name = '', url = '') {
   row.innerHTML = `
     <input class="link-name" type="text" placeholder="링크 이름" value="${escAttr(name)}">
     <input class="link-url"  type="text" placeholder="경로 또는 URL" value="${escAttr(url)}">
+    <button class="btn-del-link btn-browse" type="button" title="photo 폴더에서 선택" onclick="openBrowser(this)">📁</button>
     <button class="btn-del-link" type="button" title="삭제" onclick="delLinkRow(this)">×</button>
   `;
   container.appendChild(row);
@@ -481,7 +518,7 @@ async function loadImages() {
         <div class="fname">${fname}</div>
         <div class="badge">${isThumb ? '★' : '?'}</div>
       `;
-      tile.addEventListener('click', () => toggleFile(tile, fname));
+      tile.addEventListener('click', () => thumbMode ? setThumb(fname) : toggleFile(tile, fname));
       grid.appendChild(tile);
     });
   } catch(e) {
@@ -541,6 +578,87 @@ function renderSelectedList() {
   el.innerHTML = html;
 }
 
+// ── 썸네일: 가운데 1:1 크롭 + 흰 여백 + 검은 둥근 테두리 + 그림자 ─────────────
+let thumbMode = false, thumbFile = null;
+
+function toggleThumbMode() {
+  thumbMode = !thumbMode;
+  document.getElementById('thumbPickBtn').classList.toggle('on', thumbMode);
+  document.getElementById('imgGrid').classList.toggle('picking', thumbMode);
+}
+
+function setThumb(fname) {
+  const img = new Image();
+  img.onload = () => {
+    drawThumb(img);
+    thumbFile = fname;
+    document.getElementById('thumbName').textContent = fname;
+  };
+  img.src = `/dl/${encodeURIComponent(fname)}`;
+  toggleThumbMode();
+}
+
+function drawThumb(img) {
+  // ponytail: 가운데 크롭이라 세로로 긴 박스아트는 위아래가 잘림. 여백 방식이 필요하면 여기만 바꾸면 됨
+  const S = 1000, M = 18, SH = 4, B = 14, R = 26;   // 크기, 바깥 여백, 그림자, 테두리 두께, 모서리
+  const g = document.getElementById('thumbCanvas').getContext('2d');
+  const frame = S - 2 * M - SH, x = M + B, w = frame - 2 * B;
+  g.reset();
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, S, S);
+  g.save();
+  Object.assign(g, { shadowColor: 'rgba(0,0,0,.45)', shadowBlur: 8, shadowOffsetX: SH, shadowOffsetY: SH, fillStyle: '#111' });
+  g.beginPath(); g.roundRect(M, M, frame, frame, R); g.fill();
+  g.restore();
+  g.save();
+  g.beginPath(); g.roundRect(x, x, w, w, R - B / 2); g.clip();
+  const s = Math.min(img.naturalWidth, img.naturalHeight);
+  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, x, x, w, w);
+  g.restore();
+}
+
+function clearThumb() {
+  thumbFile = null;
+  document.getElementById('thumbCanvas').getContext('2d').reset();
+  document.getElementById('thumbName').textContent = '썸네일 없음';
+}
+
+// ── 첨부파일 탐색기 (photo/ 기준) ─────────────────────────────────────────────
+let browseTarget = null;
+
+function openBrowser(btn) {
+  browseTarget = btn.closest('.link-row');
+  document.getElementById('browser').showModal();
+  browse('');
+}
+
+async function browse(path) {
+  const data = await (await fetch(`/api/browse?path=${encodeURIComponent(path)}`)).json();
+  if (data.error) return alert(data.error);
+  const p = data.path;
+  document.getElementById('brPath').textContent = `photo/${p}`;
+  const list = document.getElementById('brList');
+  list.innerHTML = '';
+  const add = (label, onclick) => {
+    const el = document.createElement('div');
+    el.className = 'br-item';
+    el.textContent = label;
+    el.onclick = onclick;
+    list.appendChild(el);
+  };
+  const join = n => p ? `${p}/${n}` : n;
+  if (p) add('⬆ 상위 폴더', () => browse(p.split('/').slice(0, -1).join('/')));
+  data.dirs.forEach(d => add(`📁 ${d}`, () => browse(join(d))));
+  data.files.forEach(f => add(`📄 ${f}`, () => pickAttachment(join(f), f)));
+}
+
+function pickAttachment(rel, fname) {
+  const name = browseTarget.querySelector('.link-name');
+  browseTarget.querySelector('.link-url').value = '/photo/' + rel.split('/').map(encodeURIComponent).join('/');
+  if (!name.value.trim()) name.value = fname.replace(/\.[^.]+$/, '');
+  document.getElementById('browser').close();
+}
+
 // ── 업로드 ────────────────────────────────────────────────────────────────────
 async function submitPost() {
   const title   = document.getElementById('title').value.trim();
@@ -566,7 +684,10 @@ async function submitPost() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title, category, slug, date, content,
                              files: selectedFiles, no_push: noPush,
-                             links: getLinks() }),
+                             links: getLinks(),
+                             thumb_data: thumbFile
+                               ? document.getElementById('thumbCanvas').toDataURL('image/jpeg', 0.9)
+                               : '' }),
     });
     const data = await res.json();
 
@@ -579,6 +700,7 @@ async function submitPost() {
       document.getElementById('linkRows').innerHTML = '';
       addLinkRow();
       selectedFiles = [];
+      clearThumb();
       document.querySelectorAll('.img-tile.selected')
         .forEach(t => t.classList.remove('selected'));
       renderSelectedList();
