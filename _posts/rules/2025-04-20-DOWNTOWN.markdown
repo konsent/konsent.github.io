@@ -20,7 +20,7 @@ Downtown: Air War Over Hanoi, 1965-1972
 규칙 색인/용어집은 번역하지 않았습니다. 
 
 
-- [자료 링크](/photo/[KOR] Downtown_Rules v1.0.pdf)
+- [자료 링크](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Downtown_Rules_KOR_v1.0.pdf)
 - [플레이 순서(단순 기계 번역)](/wepapps/downtown/solo sop/sop.html)
 - [솔로 규칙서 출처: BGG 포럼](/wepapps/downtown/solo sop/downtown_solo_rules.html)
 - [솔로 플레이 헬퍼](https://konsent.github.io/adc/downtown_suite.html#us)

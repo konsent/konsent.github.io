@@ -27,4 +27,4 @@ v1.2 - 4.3.1. 주도권 결정하기 수정(첫번째 플레이어가 됩니다-
 <br>
 -----
 
-- [자료 링크](/photo/[KOR]Panzer NA ver1.2.pdf)
+- [자료 링크](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Panzer_North_Africa_KOR_v1.2.pdf)

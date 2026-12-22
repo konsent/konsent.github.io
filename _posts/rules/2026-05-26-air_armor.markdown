@@ -40,8 +40,8 @@ v1.3 - 목차 영어 병기 삭제(Fire Combat, Ferry Crossing)
 <br>
 -----
 
-- [규칙서 한국어 번역본](/photo/air_armor/[KOR]air_armor v1.3.pdf)
+- [규칙서 한국어 번역본](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Air_and_Armor_KOR_v1.3.pdf)
 
 
 
-- [플레이 순서 참조표 한국어 번역본](/photo/air_armor/[KOR]air_armor_SOP v1.0.pdf)
+- [플레이 순서 참조표 한국어 번역본](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Air_and_Armor_SOP_KOR_v1.0.pdf)

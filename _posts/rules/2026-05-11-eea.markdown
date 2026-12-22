@@ -31,5 +31,5 @@ v1.0 - 최초 업로드본
 -----
 
 
-- [한국어 규칙서 번역본](/photo/eaa/[KOR] EAA rulebook(German) v1.0.pdf)
+- [한국어 규칙서 번역본](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Enemy_Action_Ardennes_German_KOR_v1.0.pdf)
 

@@ -48,7 +48,7 @@ v1.2 - 16.41 * 수정.
 <br>
 -----
 
-- [자료 링크](/photo/[KOR]EOTS.pdf)
+- [자료 링크](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/EOTS_Rules_KOR.pdf)
 
 카드 한글화 자료
 - [카드 한글화](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/EOTS_Cards_KOR_v6.pdf)

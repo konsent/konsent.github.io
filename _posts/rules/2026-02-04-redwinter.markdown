@@ -26,7 +26,7 @@ v1.0 - 최초 업로드본
 -----
 
 
-- [한국어 규칙서 번역본](/photo/RW/[KOR] Red Winter v1.0.pdf)
+- [한국어 규칙서 번역본](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Red_Winter_KOR_v1.0.pdf)
 
 
 

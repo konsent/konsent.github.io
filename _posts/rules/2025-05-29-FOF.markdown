@@ -40,6 +40,6 @@ v1.4 - 12.3 대제목 변경(변경 전: 헬리콥터 강습 / 변경 후: 경�
 -----
 <br>
 -----
-- [자료 링크](/photo/[KOR] FoF_3rd v1.4.pdf)
+- [자료 링크](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Fields_of_Fire_3rd_KOR_v1.4.pdf)
 
 
