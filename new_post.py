@@ -17,7 +17,6 @@ konsent.github.io Jekyll 블로그 포스트 자동 생성기
   short     - 짧은 포스트
   long      - 긴 포스트/만화
   rules     - 규칙서
-  notitles  - 제목 없는 포스트
   aar       - AAR
 """
 
@@ -34,8 +33,7 @@ CATEGORIES = {
     'short':    {'folder': 'short',    'flags': ['short']},
     'long':     {'folder': 'long',     'flags': ['long']},
     'rules':    {'folder': 'rules',    'flags': ['rules']},
-    'notitles': {'folder': 'notitles', 'flags': ['rules', 'notitles', 'short', 'long']},
-    'aar':      {'folder': 'aar',      'flags': ['rules', 'notitles', 'aar', 'short', 'long']},
+    'aar':      {'folder': 'aar',      'flags': ['rules', 'aar', 'short', 'long']},
 }
 
 DOWNLOADS_DIR = os.path.expanduser('~/Downloads')
