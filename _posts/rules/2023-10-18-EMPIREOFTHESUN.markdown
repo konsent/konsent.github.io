@@ -51,7 +51,7 @@ v1.2 - 16.41 * 수정.
 - [자료 링크](/photo/[KOR]EOTS.pdf)
 
 카드 한글화 자료
-- [카드 한글화](/photo/eots/[KOR]eots_card_v6.pdf)
+- [카드 한글화](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/EOTS_Cards_KOR_v6.pdf)
 
 카드 한글화 자료 반영된 바살 모듈(6.0.2버전 기준)
 - [Vassal 모듈](/photo/eots/태양의%20제국-자동생성본.vmod)

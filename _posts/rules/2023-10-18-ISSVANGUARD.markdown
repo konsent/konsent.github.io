@@ -24,4 +24,4 @@ ISS Vanguard는 우주 테마의 1~4인 협동 캠페인 보드게임입니다. 
 
 <img src="/photo/issvan1.png" width="800" loading="lazy">
 
-- [한국어 규칙서 번역본](/photo/한글 규칙서(ISS VANGUARD) v1.0.pdf)
+- [한국어 규칙서 번역본](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/ISS_Vanguard_KOR_v1.0.pdf)

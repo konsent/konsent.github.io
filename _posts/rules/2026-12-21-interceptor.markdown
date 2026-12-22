@@ -15,5 +15,5 @@ FASA의 오래된 스페이스 오페라 리전 시리즈의 공중전 게임. �
 
 세계관이 엄청 탄탄하고 깊습니다..
 
-- [[KOR]_Interceptor_v1](/photo/Interceptor/%5BKOR%5D_Interceptor_v1.pdf)
-- [[KOR]_Interceptor - The Golden Medusa_s - Small_v1](/photo/Interceptor/%5BKOR%5D_Interceptor%20-%20The%20Golden%20Medusa_s%20-%20Small_v1.pdf)
+- [[KOR]_Interceptor_v1](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Interceptor_KOR_v1.pdf)
+- [[KOR]_Interceptor - The Golden Medusa_s - Small_v1](https://github.com/konsent/konsent.github.io/releases/download/rulebooks/Interceptor_Golden_Medusa_KOR_v1.pdf)
