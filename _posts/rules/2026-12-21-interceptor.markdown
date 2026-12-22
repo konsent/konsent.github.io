@@ -1,5 +1,5 @@
 ---
-layout: post3
+layout: post
 title: "FASA Legion Renegade: Interceptor"
 date: 2026-12-21 00:00:00
 preview: /photo/261221_interceptor_thumb.jpg
@@ -15,4 +15,5 @@ FASA의 오래된 스페이스 오페라 리전 시리즈의 공중전 게임. �
 
 세계관이 엄청 탄탄하고 깊습니다..
 
-- [[KOR]_Interceptor_v1](/photo/Interceptor/%5BKOR%5D_Interceptor%20-%20The%20Golden%20Medusa_s%20-%20Small_v1.pdf)
+- [[KOR]_Interceptor_v1](/photo/Interceptor/%5BKOR%5D_Interceptor_v1.pdf)
+- [[KOR]_Interceptor - The Golden Medusa_s - Small_v1](/photo/Interceptor/%5BKOR%5D_Interceptor%20-%20The%20Golden%20Medusa_s%20-%20Small_v1.pdf)

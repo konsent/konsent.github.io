@@ -14,11 +14,11 @@ konsent.github.io Jekyll 블로그 포스트 자동 생성기
                      [--content "내용"] [--date 2026-04-11] [--no-push]
 
 카테고리:
-  short     - 짧은 포스트      (layout: post)
-  long      - 긴 포스트/만화   (layout: post2)
-  rules     - 규칙서            (layout: post3)
-  notitles  - 제목 없는 포스트  (layout: post4)
-  aar       - AAR               (layout: post5)
+  short     - 짧은 포스트
+  long      - 긴 포스트/만화
+  rules     - 규칙서
+  notitles  - 제목 없는 포스트
+  aar       - AAR
 """
 
 import argparse
@@ -31,11 +31,11 @@ from datetime import datetime
 
 # ── 카테고리 설정 ─────────────────────────────────────────────────────────────
 CATEGORIES = {
-    'short':    {'layout': 'post',  'folder': 'short',    'flags': ['short']},
-    'long':     {'layout': 'post2', 'folder': 'long',     'flags': ['long']},
-    'rules':    {'layout': 'post3', 'folder': 'rules',    'flags': ['rules']},
-    'notitles': {'layout': 'post4', 'folder': 'notitles', 'flags': ['rules', 'notitles', 'short', 'long']},
-    'aar':      {'layout': 'post5', 'folder': 'aar',      'flags': ['rules', 'notitles', 'aar', 'short', 'long']},
+    'short':    {'folder': 'short',    'flags': ['short']},
+    'long':     {'folder': 'long',     'flags': ['long']},
+    'rules':    {'folder': 'rules',    'flags': ['rules']},
+    'notitles': {'folder': 'notitles', 'flags': ['rules', 'notitles', 'short', 'long']},
+    'aar':      {'folder': 'aar',      'flags': ['rules', 'notitles', 'aar', 'short', 'long']},
 }
 
 DOWNLOADS_DIR = os.path.expanduser('~/Downloads')
@@ -59,7 +59,7 @@ def build_front_matter(title: str, category: str, date_str: str, preview: str) -
     cfg = CATEGORIES[category]
     lines = [
         '---',
-        f'layout: {cfg["layout"]}',
+        'layout: post',
         f'title: "{title}"',
         f'date: {date_str} 00:00:00',
         f'preview: {preview}',
