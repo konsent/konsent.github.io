@@ -5,7 +5,6 @@ date: 2025-04-20 00:00:00
 preview: /photo/250420_downtown_thumb.jpeg
 published: true
 rules: null
-notitles: null
 aar: "on"
 short: null
 long: null
