@@ -2,721 +2,519 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>블로그 업로더</title>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #161616; --soft: #666; --line: #d9d9d9; --wash: #f6f6f4; --red: #e8180a; --blue: #0878d6;
+          --hand: 255px 12px 225px 14px / 14px 225px 12px 255px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding-bottom: 96px; background: #fff; color: var(--ink);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #f0f2f5;
-    color: #1a1a1a;
-    min-height: 100vh;
-  }
+  header, main { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 14px; }
+  header img { height: 84px; display: block; }
+  .usage { width: 230px; font-size: 13px; color: var(--soft); }
+  .usage progress { width: 100%; height: 8px; display: block; margin-top: 4px; accent-color: var(--blue); }
+  .usage.over { color: var(--red); font-weight: 600; }
+  .usage.over progress { accent-color: var(--red); }
 
-  header {
-    background: #1a1a1a;
-    color: #fff;
-    padding: 16px 32px;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.3px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  header span { font-size: 22px; }
+  main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 44px; margin-top: 18px; }
+  h2 { font-size: 17px; margin: 0; }
+  .head { display: flex; align-items: center; gap: 10px; margin: 28px 0 10px; }
+  .head .hint { margin: 0; flex: 1; }
+  .hint { font-size: 13px; color: var(--soft); }
 
-  .container {
-    max-width: 1100px;
-    margin: 32px auto;
-    padding: 0 24px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
+  .btn { padding: 7px 14px; background: #fff; border: 2px solid var(--ink); border-radius: var(--hand); font-weight: 600; }
+  .btn:hover:not(:disabled) { background: var(--wash); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.small { padding: 3px 9px; font-size: 13px; border-width: 1.5px; }
+  .btn.go { background: var(--ink); color: #fff; padding: 11px 34px; font-size: 16px; }
+  .btn.go:hover:not(:disabled) { background: #000; }
+  .icon { border: 0; background: none; padding: 4px 6px; font-size: 13px; line-height: 1; color: var(--soft); border-radius: 6px; }
+  .icon:hover:not(:disabled) { background: var(--wash); color: var(--ink); }
+  .icon:disabled { opacity: .3; cursor: default; }
 
-  /* ── 카드 ── */
-  .card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 24px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08);
-  }
-  .card h2 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #666;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    margin-bottom: 18px;
-  }
+  /* 파일 놓는 곳 */
+  .drop { width: 100%; padding: 30px 20px; text-align: center; background: var(--wash); border: 3px dashed var(--ink); border-radius: 14px; }
+  .drop b { display: block; font-size: 19px; }
+  .drop:hover { background: #efefec; }
+  body.dragging::after { content: "여기 아무 데나 놓으세요"; position: fixed; inset: 14px; z-index: 50; display: grid; place-items: center;
+    font-size: 30px; font-weight: 700; background: rgba(255,255,255,.88); border: 5px dashed var(--blue); border-radius: 18px; pointer-events: none; }
+  body.dragging.on-thumb::after { content: "썸네일로 쓰기"; border-color: var(--red); }
 
-  /* ── 폼 필드 ── */
-  .field { margin-bottom: 16px; }
-  .field label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 6px;
-  }
-  .field input,
-  .field select,
-  .field textarea {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1.5px solid #e2e5ea;
-    border-radius: 8px;
-    font-size: 15px;
-    font-family: inherit;
-    background: #fafafa;
-    transition: border-color .15s, background .15s;
-    color: #1a1a1a;
-  }
-  .field input:focus,
-  .field select:focus,
-  .field textarea:focus {
-    outline: none;
-    border-color: #1a1a1a;
-    background: #fff;
-  }
-  .field textarea { resize: vertical; min-height: 110px; }
+  .pics { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 26px; }
+  .slot { position: relative; width: 208px; aspect-ratio: 1; display: grid; place-items: center; text-align: center; padding: 16px;
+          border: 2px dashed #aaa; border-radius: 10px; color: var(--soft); font-size: 13px; overflow: hidden; background: #fff; }
+  .slot.full { padding: 0; border: 1px solid var(--line); }
+  .slot img { width: 100%; height: 100%; object-fit: contain; }
+  .row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
 
-  /* 카테고리 라디오 */
-  .cat-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .cat-btn {
-    padding: 7px 16px;
-    border: 1.5px solid #e2e5ea;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    background: #fafafa;
-    color: #555;
-    transition: all .15s;
-    user-select: none;
-  }
-  .cat-btn:hover { border-color: #aaa; color: #1a1a1a; }
-  .cat-btn.active {
-    background: #1a1a1a;
-    border-color: #1a1a1a;
-    color: #fff;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; cursor: grab; position: relative; }
+  .tile.moving { opacity: .35; }
+  .tile.over { box-shadow: -5px 0 0 var(--blue); }
+  .tile img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: top; display: block; background: var(--wash); }
+  .tile .no { padding-left: 9px; font-weight: 700; }
+  .tile .ops { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); min-height: 31px; }
+  .tile .icon { padding: 7px 5px; }
+  .empty { color: var(--soft); font-size: 13px; padding: 14px 0; }
+  .busy { display: grid; place-items: center; aspect-ratio: 4/5; font-size: 13px; color: var(--soft); background: var(--wash); }
+  .spin { width: 24px; height: 24px; margin: 0 auto 8px; border: 3px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 4s; } }
 
-  /* ── 이미지 그리드 ── */
-  .img-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 8px;
-    max-height: 440px;
-    overflow-y: auto;
-    padding: 2px;
-  }
-  .img-tile {
-    position: relative;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2.5px solid transparent;
-    background: #f0f2f5;
-    transition: border-color .12s, transform .1s;
-    aspect-ratio: 1;
-  }
-  .img-tile:hover { transform: scale(1.03); }
-  .img-tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .img-tile .fname {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    background: rgba(0,0,0,.55);
-    color: #fff;
-    font-size: 9px;
-    padding: 3px 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .img-tile .badge {
-    position: absolute;
-    top: 5px; right: 5px;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: #1a1a1a;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
-  .img-tile.selected {
-    border-color: #1a1a1a;
-  }
-  .img-tile.selected .badge { display: flex; }
-  .img-tile.is-thumb.selected { border-color: #f59e0b; }
-  .img-tile.is-thumb.selected .badge {
-    background: #f59e0b;
-    font-size: 9px;
-  }
+  .file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .file .name { font-weight: 600; overflow-wrap: anywhere; }
+  .file .two { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #e3f0fc; color: #064f8f; margin-left: 6px; white-space: nowrap; font-weight: 600; }
 
-  .img-hint {
-    font-size: 12px;
-    color: #999;
-    margin-bottom: 12px;
-    line-height: 1.5;
-  }
-  .img-hint b { color: #f59e0b; }
-  .img-hint i { color: #1a1a1a; font-style: normal; font-weight: 600; }
+  .recent { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; }
+  .recent button { flex: 0 0 96px; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 0; overflow: hidden; text-align: left; }
+  .recent button:hover { border-color: var(--ink); }
+  .recent img, .recent .doc { width: 100%; height: 84px; object-fit: cover; display: grid; place-items: center; background: var(--wash); font-weight: 700; color: var(--soft); }
+  .recent span { display: block; font-size: 11px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .recent .used { opacity: .45; }
 
-  /* 선택된 파일 목록 */
-  .selected-list {
-    margin-top: 14px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 10px 14px;
-    min-height: 36px;
-    font-size: 12px;
-    color: #555;
-    line-height: 1.8;
-  }
-  .selected-list .empty { color: #bbb; }
-  .sel-item { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
-  .sel-item .dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: #1a1a1a;
-    flex-shrink: 0;
-  }
-  .sel-item.thumb .dot { background: #f59e0b; }
+  /* 글 */
+  label, .label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 5px; }
+  .field { margin-bottom: 18px; }
+  input[type=text], input[type=date], textarea { width: 100%; padding: 9px 12px; border: 1.5px solid #b9b9b9; border-radius: 8px; background: #fff; }
+  input:focus, textarea:focus { border-color: var(--ink); }
+  label input[type=text] { font-weight: 400; margin-top: 5px; }
+  #title { font-size: 19px; font-weight: 600; }
+  textarea { min-height: 240px; resize: vertical; }
+  .cats { display: grid; grid-template-columns: repeat(4, 1fr); border: 0; padding: 0; margin: 0 0 18px; gap: 8px; }
+  .cats label { margin: 0; text-align: center; padding: 8px 4px; border: 1.5px solid #b9b9b9; border-radius: var(--hand); cursor: pointer; font-size: 14px; }
+  .cats input { position: absolute; opacity: 0; }
+  .cats label:has(:checked) { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cats label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .two-col { display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
+  .link { display: grid; grid-template-columns: 2fr 3fr auto auto; gap: 6px; margin-bottom: 8px; }
 
-  /* ── 하단 액션 바 ── */
-  .action-bar {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #fff;
-    border-radius: 14px;
-    padding: 18px 24px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.08);
-  }
-  .btn-submit {
-    padding: 12px 36px;
-    background: #1a1a1a;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background .15s, transform .1s;
-    letter-spacing: -.2px;
-  }
-  .btn-submit:hover:not(:disabled) { background: #333; transform: translateY(-1px); }
-  .btn-submit:disabled { background: #aaa; cursor: not-allowed; }
+  .bar { position: fixed; inset: auto 0 0; background: #fff; border-top: 2px solid var(--ink); z-index: 10; }
+  .bar div { max-width: 1240px; margin: 0 auto; padding: 13px 28px; display: flex; align-items: center; gap: 18px; }
+  .bar .msg { flex: 1; font-size: 14px; color: var(--soft); }
+  .bar .msg.err { color: var(--red); font-weight: 600; }
+  .bar label { margin: 0; font-weight: 400; }
 
-  .no-push-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #666;
-    cursor: pointer;
-    user-select: none;
-  }
-  .no-push-wrap input { width: auto; cursor: pointer; }
+  dialog { border: 3px solid var(--ink); border-radius: 16px; padding: 26px 30px; width: min(520px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h2 { font-size: 20px; margin-bottom: 14px; }
+  .steps { list-style: none; padding: 0; margin: 0 0 16px; }
+  .steps li { padding: 4px 0 4px 28px; position: relative; overflow-wrap: anywhere; }
+  .steps li::before { content: "✓"; position: absolute; left: 4px; color: var(--blue); font-weight: 700; }
+  .steps li.now::before { content: "…"; color: var(--soft); }
+  .steps li.err { color: var(--red); }
+  .steps li.err::before { content: "!"; color: var(--red); }
+  .browse { max-height: 50vh; overflow: auto; margin: 0 -8px 14px; }
+  .browse button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 6px; overflow-wrap: anywhere; }
+  .browse button:hover { background: var(--wash); }
 
-  .status-msg {
-    flex: 1;
-    font-size: 14px;
-    font-weight: 500;
-    padding: 8px 14px;
-    border-radius: 8px;
-    display: none;
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .pics { grid-template-columns: minmax(0, 1fr); }
+    .bar div { flex-wrap: wrap; gap: 10px; }
+    .bar .msg { flex-basis: 100%; }
   }
-  .status-msg.ok  { background: #d1fae5; color: #065f46; display: block; }
-  .status-msg.err { background: #fee2e2; color: #991b1b; display: block; }
-  .status-msg.ing { background: #e0e7ff; color: #3730a3; display: block; }
-
-  /* reload 버튼 */
-  .reload-btn {
-    font-size: 12px;
-    background: none;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    padding: 4px 10px;
-    cursor: pointer;
-    color: #666;
-    margin-left: auto;
-  }
-  .reload-btn:hover { background: #f0f0f0; }
-
-  /* ── 링크 섹션 ── */
-  .link-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .link-row input { flex: 1; }
-  .link-row input.link-name { flex: 0 0 140px; }
-  .btn-del-link {
-    flex-shrink: 0;
-    width: 30px; height: 30px;
-    border: 1.5px solid #e2e5ea;
-    border-radius: 6px;
-    background: #fafafa;
-    color: #999;
-    font-size: 16px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: all .15s;
-    line-height: 1;
-  }
-  .btn-del-link:hover { border-color: #e55; color: #e55; background: #fff0f0; }
-  .btn-add-link {
-    margin-top: 4px;
-    padding: 6px 14px;
-    border: 1.5px dashed #ccc;
-    border-radius: 8px;
-    background: none;
-    color: #888;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    transition: all .15s;
-  }
-  .btn-add-link:hover { border-color: #1a1a1a; color: #1a1a1a; background: #fafafa; }
-  .btn-browse { font-size: 14px; }
-  .btn-browse:hover { border-color: #1a1a1a; color: #1a1a1a; background: #fafafa; }
-
-  /* ── 썸네일 ── */
-  .thumb-box { margin-top: 14px; display: flex; gap: 14px; align-items: flex-start; }
-  .thumb-box canvas { width: 140px; height: 140px; border-radius: 8px; background: #f0f2f5; flex-shrink: 0; }
-  .thumb-side { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #888; }
-  .thumb-side button { padding: 6px 12px; border: 1.5px solid #ccc; border-radius: 8px; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .thumb-side button.on { background: #f59e0b; border-color: #f59e0b; color: #fff; }
-  .img-grid.picking .img-tile { border-color: #f59e0b; border-style: dashed; }
-
-  /* ── 파일 탐색기 ── */
-  #browser { border: none; border-radius: 14px; padding: 0; width: min(560px, 90vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
-  #browser::backdrop { background: rgba(0,0,0,.35); }
-  .br-head { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #eee; font-size: 13px; font-weight: 600; }
-  .br-head span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .br-list { max-height: 60vh; overflow-y: auto; padding: 6px 0; }
-  .br-item { padding: 8px 18px; font-size: 13px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .br-item:hover { background: #f0f2f5; }
 </style>
 </head>
 <body>
 
 <header>
-  <span>✏️</span> 블로그 포스트 업로더
+  <img src="/logo.jpg" alt="Stop Bored Play Board">
+  <div class="usage" id="usage" hidden><span></span><progress max="1" value="0" aria-label="블로그 용량"></progress></div>
 </header>
 
-<div class="container">
+<main>
+  <section aria-label="파일">
+    <button class="drop" type="button" id="drop">
+      <b>파일을 끌어다 놓거나 눌러서 고르세요</b>
+      <span class="hint">이미지는 본문에, PDF는 다운로드 링크로 들어갑니다. 캡처한 그림은 ⌘V로 붙여넣으세요.</span>
+    </button>
+    <input type="file" id="picker" multiple hidden>
 
-  <!-- ── 왼쪽: 포스트 정보 ── -->
-  <div class="card">
-    <h2>포스트 정보</h2>
-
-    <div class="field">
-      <label>카테고리</label>
-      <div class="cat-group" id="catGroup">
-        <div class="cat-btn active" data-val="short">short</div>
-        <div class="cat-btn" data-val="long">long</div>
-        <div class="cat-btn" data-val="rules">rules</div>
-        <div class="cat-btn" data-val="aar">aar</div>
+    <div class="pics">
+      <div>
+        <div class="head"><h2>썸네일</h2></div>
+        <div class="slot" id="slot"></div>
+        <div class="row" id="slotOps"></div>
+        <input type="file" id="thumbPicker" accept="image/*,.heic" hidden>
+      </div>
+      <div>
+        <div class="head">
+          <h2>본문 이미지</h2>
+          <p class="hint" id="imgHint"></p>
+          <button class="btn small" type="button" id="flip">순서 뒤집기</button>
+        </div>
+        <ol class="grid" id="images"></ol>
+        <p class="empty" id="noImages">아직 이미지가 없습니다.</p>
       </div>
     </div>
 
+    <div id="filesBox" hidden>
+      <div class="head"><h2>첨부 파일</h2></div>
+      <div id="files"></div>
+    </div>
+
+    <div class="head"><h2>최근 다운로드</h2><p class="hint">누르면 바로 추가됩니다</p></div>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <section aria-label="글">
+    <fieldset class="cats" id="cats" aria-label="카테고리">
+      <label><input type="radio" name="cat" value="short" checked>단편</label>
+      <label><input type="radio" name="cat" value="long">장편</label>
+      <label><input type="radio" name="cat" value="rules">규칙서</label>
+      <label><input type="radio" name="cat" value="aar">AAR</label>
+    </fieldset>
+    <div class="field"><label for="title">제목</label><input id="title" type="text" autocomplete="off"></div>
+    <div class="field"><label for="content">본문</label><textarea id="content"></textarea></div>
     <div class="field">
-      <label>제목</label>
-      <input id="title" type="text" placeholder="포스트 제목">
-    </div>
-
-    <div class="field">
-      <label>슬러그 <small style="color:#aaa;font-weight:400;">(URL에 들어갈 영문)</small></label>
-      <input id="slug" type="text" placeholder="my-post">
-    </div>
-
-    <div class="field">
-      <label>날짜</label>
-      <input id="date" type="date">
-    </div>
-
-    <div class="field">
-      <label>본문</label>
-      <textarea id="content" placeholder="포스트 내용을 입력하세요..."></textarea>
-    </div>
-
-    <div class="field">
-      <label>링크 / 첨부파일</label>
-      <div id="linkRows"></div>
-      <button class="btn-add-link" type="button" onclick="addLinkRow()">+ 링크 추가</button>
-    </div>
-  </div>
-
-  <!-- ── 오른쪽: 이미지 선택 ── -->
-  <div class="card">
-    <h2>이미지 선택 <button class="reload-btn" onclick="loadImages()">↺ 새로고침</button></h2>
-
-    <p class="img-hint">
-      <b>■</b> 노란 테두리 = 썸네일 (<code>thumb</code> 포함된 파일명)<br>
-      <i>■</i> 검은 테두리 = 본문 이미지 (번호 순서대로 삽입)
-    </p>
-
-    <div class="img-grid" id="imgGrid">
-      <p style="color:#bbb; font-size:13px; grid-column:1/-1; padding:20px 0;">
-        이미지 로딩 중...
-      </p>
-    </div>
-
-    <div class="selected-list" id="selectedList">
-      <span class="empty">선택된 이미지 없음</span>
-    </div>
-
-    <div class="thumb-box">
-      <canvas id="thumbCanvas" width="1000" height="1000"></canvas>
-      <div class="thumb-side">
-        <button type="button" id="thumbPickBtn" onclick="toggleThumbMode()">★ 썸네일 지정</button>
-        <button type="button" onclick="clearThumb()">해제</button>
-        <span id="thumbName">버튼을 누른 뒤 이미지를 클릭하면<br>Claude가 주요 부분을 골라 썸네일을 만듭니다</span>
+      <div class="two-col">
+        <div><label for="slug">글 주소 (영문)</label><input id="slug" type="text" autocomplete="off" spellcheck="false"></div>
+        <div><label for="date">날짜</label><input id="date" type="date"></div>
       </div>
+      <p class="hint" id="url" style="margin:6px 0 0"></p>
     </div>
-  </div>
-
-  <dialog id="browser">
-    <div class="br-head">
-      <span id="brPath">photo/</span>
-      <button class="btn-del-link" type="button" onclick="document.getElementById('browser').close()">×</button>
+    <div class="field">
+      <span class="label">링크</span>
+      <div id="links"></div>
+      <button class="btn small" type="button" id="addLink">링크 추가</button>
     </div>
-    <div class="br-list" id="brList"></div>
-  </dialog>
+  </section>
+</main>
 
-  <!-- ── 하단 액션 바 ── -->
-  <div class="action-bar">
-    <button class="btn-submit" id="submitBtn" onclick="submitPost()">🚀 업로드</button>
-    <label class="no-push-wrap">
-      <input type="checkbox" id="noPush"> push 없이 커밋만
-    </label>
-    <div class="status-msg" id="statusMsg"></div>
-  </div>
+<div class="bar"><div>
+  <span class="msg" id="msg" role="status"></span>
+  <label><input type="checkbox" id="noPush"> 저장만 하고 나중에 올리기</label>
+  <button class="btn" type="button" id="reset">비우기</button>
+  <button class="btn go" type="button" id="publish">블로그에 올리기</button>
+</div></div>
 
-</div>
+<dialog id="progress" aria-labelledby="pTitle">
+  <h2 id="pTitle"></h2>
+  <ul class="steps" id="steps" aria-live="polite"></ul>
+  <div class="row" id="pOps"></div>
+</dialog>
+
+<dialog id="browser" aria-labelledby="bTitle">
+  <h2 id="bTitle"></h2>
+  <div class="browse" id="bList"></div>
+  <button class="btn" type="button" id="bClose">닫기</button>
+</dialog>
 
 <script>
-// ── 상태 ──────────────────────────────────────────────────────────────────────
-let selectedFiles = [];   // 선택 순서대로
-let category = 'short';
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const today = () => new Date().toLocaleDateString('sv');          // 한국 시간 기준 YYYY-MM-DD
+const mb = n => n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))}KB` : `${(n / 1e6).toFixed(1)}MB`;
 
-// ── 링크 행 관리 ──────────────────────────────────────────────────────────────
-function addLinkRow(name = '', url = '') {
-  const container = document.getElementById('linkRows');
-  const row = document.createElement('div');
-  row.className = 'link-row';
-  row.innerHTML = `
-    <input class="link-name" type="text" placeholder="링크 이름" value="${escAttr(name)}">
-    <input class="link-url"  type="text" placeholder="경로 또는 URL" value="${escAttr(url)}">
-    <button class="btn-del-link btn-browse" type="button" title="photo 폴더에서 선택" onclick="openBrowser(this)">📁</button>
-    <button class="btn-del-link" type="button" title="삭제" onclick="delLinkRow(this)">×</button>
-  `;
-  container.appendChild(row);
+// images: 본문 순서대로. busy 가 있으면 아직 올리는 중
+const blank = () => ({ images: [], files: [], links: [], thumb: null, thumbFrom: null, slugTouched: false });
+let S = blank(), making = false, thumbJob = 0, recent = [], usedNames = new Set(), usage = null;
+
+async function api(url, body) {
+  const opt = body === undefined ? {} : body instanceof FormData ? { method: 'POST', body }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  let res;
+  try { res = await fetch(url, opt); } catch { throw new Error('업로더 서버에 연결할 수 없습니다'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `서버 오류 ${res.status}`);
+  return data;
 }
+function say(text = '', err = false) { $('msg').textContent = text; $('msg').classList.toggle('err', err); }
 
-function delLinkRow(btn) {
-  const container = document.getElementById('linkRows');
-  const row = btn.closest('.link-row');
-  if (container.children.length <= 1) {
-    // 마지막 행은 내용만 지움
-    row.querySelectorAll('input').forEach(i => i.value = '');
-  } else {
-    row.remove();
-  }
+// ── 파일 추가 ────────────────────────────────────────────────────────────────
+// 여러 개를 한꺼번에 넣어도 이름 순서(1, 2, 10)를 지킨다
+function addFiles(list, asThumb = false) {
+  const files = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  if (asThumb) files.length = Math.min(files.length, 1);
+  return Promise.all(files.map(f => add(f.name, () => { const d = new FormData(); d.append('file', f); return api('/api/files', d); }, asThumb)));
 }
-
-function getLinks() {
-  const rows = document.querySelectorAll('#linkRows .link-row');
-  const result = [];
-  rows.forEach(row => {
-    const name = row.querySelector('.link-name').value.trim();
-    const url  = row.querySelector('.link-url').value.trim();
-    if (name || url) result.push({ name, url });
-  });
-  return result;
-}
-
-function escAttr(str) {
-  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-// ── 초기화 ────────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  // 오늘 날짜 세팅
-  document.getElementById('date').value = new Date().toISOString().split('T')[0];
-  loadImages();
-  initCat();
-  initSlugSync();
-  addLinkRow();
-});
-
-// ── 카테고리 버튼 ─────────────────────────────────────────────────────────────
-function initCat() {
-  document.querySelectorAll('.cat-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      category = btn.dataset.val;
-    });
-  });
-}
-
-// ── 슬러그 자동 생성 (영문/숫자만 소문자화) ────────────────────────────────────
-function initSlugSync() {
-  document.getElementById('slug').addEventListener('input', e => {
-    // 직접 입력 시 자동변환 안 함
-  });
-}
-
-// ── 이미지 로드 ───────────────────────────────────────────────────────────────
-async function loadImages() {
-  const grid = document.getElementById('imgGrid');
-  grid.innerHTML = '<p style="color:#bbb;font-size:13px;grid-column:1/-1;padding:20px 0;">로딩 중...</p>';
-  selectedFiles = [];
-  renderSelectedList();
-
+async function add(name, send, asThumb) {
+  const looksImage = /\.(jpe?g|png|gif|webp|heic)$/i.test(name) && !/thumb\.\w+$/i.test(name);
+  const hold = { id: crypto.randomUUID(), name, busy: true };
+  if (looksImage && !asThumb) S.images.push(hold); else S.files.push(hold);
+  say(); draw();
+  const swap = (from, item) => { const i = from.indexOf(hold); if (i >= 0) from.splice(i, 1, ...(item ? [item] : [])); };
+  const from = S.images.includes(hold) ? S.images : S.files;
   try {
-    const res  = await fetch('/api/images');
-    const list = await res.json();
-    grid.innerHTML = '';
-
-    if (!list.length) {
-      grid.innerHTML = '<p style="color:#bbb;font-size:13px;grid-column:1/-1;padding:20px 0;">Downloads에 이미지 없음</p>';
-      return;
+    const m = await send();
+    if (!from.includes(hold)) return;                              // 그 사이 비우기를 누름
+    if (m.kind === 'image' && (asThumb || m.thumb)) { swap(from); setThumb(m, null); }
+    else if (m.kind === 'image') { if (from === S.images) swap(from, m); else { swap(from); S.images.push(m); } }
+    else {
+      if (asThumb) { swap(from); throw new Error('썸네일에는 이미지만 쓸 수 있습니다'); }
+      swap(from, { ...m, label: m.name.replace(/\.[^.]+$/, '') });
     }
-
-    list.forEach(fname => {
-      const isThumb = /thumb/i.test(fname.replace(/\.[^.]+$/, ''));
-      const tile = document.createElement('div');
-      tile.className = 'img-tile' + (isThumb ? ' is-thumb' : '');
-      tile.dataset.fname = fname;
-
-      tile.innerHTML = `
-        <img src="/dl/${encodeURIComponent(fname)}" loading="lazy"
-             onerror="this.style.display='none'">
-        <div class="fname">${fname}</div>
-        <div class="badge">${isThumb ? '★' : '?'}</div>
-      `;
-      tile.addEventListener('click', () => thumbMode ? setThumb(fname) : toggleFile(tile, fname));
-      grid.appendChild(tile);
-    });
-  } catch(e) {
-    grid.innerHTML = '<p style="color:#e55;font-size:13px;grid-column:1/-1;">서버 연결 실패</p>';
-  }
+  } catch (e) { swap(from); say(`${name}: ${e.message}`, true); }
+  changed();
 }
 
-// ── 파일 선택/해제 ────────────────────────────────────────────────────────────
-function toggleFile(tile, fname) {
-  const idx = selectedFiles.indexOf(fname);
-  if (idx >= 0) {
-    selectedFiles.splice(idx, 1);
-    tile.classList.remove('selected');
-  } else {
-    selectedFiles.push(fname);
-    tile.classList.add('selected');
+// ── 썸네일 ───────────────────────────────────────────────────────────────────
+function setThumb(m, from) { thumbJob++; making = false; S.thumb = m; S.thumbFrom = from; }
+async function makeThumb(src) {
+  const job = ++thumbJob;
+  making = true; say(); draw();
+  try {
+    const m = await api('/api/thumb', { id: src.id });
+    if (job !== thumbJob) return;
+    setThumb(m, src);
+  } catch (e) {
+    if (job !== thumbJob) return;
+    making = false; say(`썸네일을 만들지 못했습니다: ${e.message}`, true);
   }
-  refreshBadges();
-  renderSelectedList();
+  changed();
+}
+function drawThumb() {
+  const slot = $('slot'), ops = $('slotOps'), first = S.images.find(i => !i.busy);
+  slot.className = 'slot' + (S.thumb && !making ? ' full' : '');
+  if (making) slot.replaceChildren(el('div', {}, el('div', { className: 'spin' }), '주요 부분을 골라 편집하는 중 (10초 안팎)'));
+  else if (S.thumb) slot.replaceChildren(el('img', { src: `/files/${S.thumb.id}`, alt: '썸네일 미리보기' }));
+  else slot.replaceChildren(first ? '지금 올리면 첫 번째 이미지가 썸네일로 쓰입니다' : '썸네일로 쓸 이미지를 여기에 놓으세요');
+  const src = S.thumbFrom || S.thumb || first;
+  ops.replaceChildren(
+    el('button', { type: 'button', className: 'btn small', disabled: !src || making, onclick: () => makeThumb(src),
+                   textContent: S.thumbFrom ? '다시 만들기' : '자동으로 만들기' }),
+    el('button', { type: 'button', className: 'btn small', onclick: () => $('thumbPicker').click(), textContent: '직접 고르기' }));
+  if (S.thumb || making) ops.append(el('button', { type: 'button', className: 'icon', textContent: '빼기', onclick: () => { setThumb(null, null); changed(); } }));
 }
 
-function refreshBadges() {
-  // 선택된 타일의 번호 배지 업데이트
-  const thumbFiles = selectedFiles.filter(f => /thumb/i.test(f.replace(/\.[^.]+$/, '')));
-  const contentFiles = selectedFiles.filter(f => !/thumb/i.test(f.replace(/\.[^.]+$/, '')));
+// ── 본문 이미지 ──────────────────────────────────────────────────────────────
+let dragId = null;
+function move(from, to) { if (to < 0 || to >= S.images.length) return; S.images.splice(to, 0, ...S.images.splice(from, 1)); changed();
+  const b = $('images').children[to].querySelectorAll('button'); (to < from ? [b[0], b[1]] : [b[1], b[0]]).find(x => !x.disabled)?.focus(); }
+function drawImages() {
+  $('noImages').hidden = S.images.length > 0;
+  $('flip').hidden = S.images.length < 2;
+  $('imgHint').textContent = S.images.length > 1 ? '끌어서 순서를 바꾸세요' : '';
+  $('images').replaceChildren(...S.images.map((m, i) => {
+    const no = el('span', { className: 'no', textContent: i + 1 });
+    if (m.busy) return el('li', { className: 'tile' }, el('div', { className: 'busy' }, el('div', {}, el('div', { className: 'spin' }), '올리는 중')), el('div', { className: 'ops' }, no));
+    const b = (text, label, onclick, disabled = false) => {
+      const x = el('button', { type: 'button', className: 'icon', textContent: text, title: label, onclick, disabled });
+      x.setAttribute('aria-label', `${i + 1}번 이미지 ${label}`); return x;
+    };
+    const t = el('li', { className: 'tile', draggable: true, title: m.name },
+      el('img', { src: `/files/${m.id}`, alt: m.name, draggable: false }),
+      el('div', { className: 'ops' }, no,
+        b('◀', '앞으로', () => move(i, i - 1), i === 0), b('▶', '뒤로', () => move(i, i + 1), i === S.images.length - 1),
+        b('★', '썸네일로 만들기', () => makeThumb(m), making), b('✕', '빼기', () => { S.images.splice(i, 1); changed(); })));
+    t.ondragstart = e => { dragId = m.id; e.dataTransfer.setData('text/plain', m.id); e.dataTransfer.effectAllowed = 'move'; t.classList.add('moving'); };
+    t.ondragend = () => { dragId = null; draw(); };
+    t.ondragover = e => { if (dragId) { e.preventDefault(); t.classList.add('over'); } };
+    t.ondragleave = () => t.classList.remove('over');
+    t.ondrop = e => { if (dragId) { e.preventDefault(); move(S.images.findIndex(x => x.id === dragId), i); } };
+    return t;
+  }));
+}
 
-  document.querySelectorAll('.img-tile.selected').forEach(tile => {
-    const fname = tile.dataset.fname;
-    const badge = tile.querySelector('.badge');
-    const isThumb = /thumb/i.test(fname.replace(/\.[^.]+$/, ''));
-    if (isThumb) {
-      badge.textContent = '★';
-    } else {
-      const num = contentFiles.indexOf(fname) + 1;
-      badge.textContent = num > 0 ? num : '';
+// ── 첨부, 링크 ───────────────────────────────────────────────────────────────
+function field(label, value, oninput, props = {}) {
+  return el('label', {}, label, el('input', { type: 'text', value, oninput: e => { oninput(e.target.value); save(); }, ...props }));
+}
+function drawFiles() {
+  $('filesBox').hidden = !S.files.length;
+  $('files').replaceChildren(...S.files.map((f, i) => {
+    if (f.busy) return el('div', { className: 'file' }, el('span', { className: 'name', textContent: `${f.name} 올리는 중` }));
+    const two = el('div', { className: 'two' }, field('글에 보일 이름', f.label, v => f.label = v));
+    if (!f.inBlog) two.append(field('자료실 파일 이름 (영문)', f.asset, v => f.asset = v, { spellcheck: false }));
+    return el('div', { className: 'file' },
+      el('span', { className: 'name' }, f.name, el('span', { className: 'tag', textContent: f.inBlog ? '블로그에서 바로 열림' : `자료실 · ${mb(f.size)}` })),
+      el('button', { type: 'button', className: 'icon', textContent: '빼기', onclick: () => { S.files.splice(i, 1); changed(); } }), two);
+  }));
+}
+function drawLinks() {
+  $('links').replaceChildren(...S.links.map((l, i) => {
+    const inp = (k, ph) => { const x = el('input', { type: 'text', value: l[k], placeholder: ph, oninput: e => { l[k] = e.target.value; save(); } }); x.setAttribute('aria-label', ph); return x; };
+    return el('div', { className: 'link' }, inp('name', '링크 이름'), inp('url', '주소'),
+      el('button', { type: 'button', className: 'btn small', textContent: '블로그 파일', onclick: () => browse('', l) }),
+      el('button', { type: 'button', className: 'icon', textContent: '빼기', onclick: () => { S.links.splice(i, 1); changed(); } }));
+  }));
+}
+async function browse(path, link) {
+  try {
+    const d = await api(`/api/browse?path=${encodeURIComponent(path)}`), at = n => d.path ? `${d.path}/${n}` : n;
+    const item = (text, onclick) => el('button', { type: 'button', textContent: text, onclick });
+    $('bTitle').textContent = `photo/${d.path}`;
+    $('bList').replaceChildren(...(d.path ? [item('← 위 폴더', () => browse(d.path.split('/').slice(0, -1).join('/'), link))] : []),
+      ...d.dirs.map(n => item(`📁 ${n}`, () => browse(at(n), link))),
+      ...d.files.map(n => item(n, () => {
+        link.url = '/photo/' + at(n).split('/').map(encodeURIComponent).join('/').replace(/[()]/g, c => c === '(' ? '%28' : '%29');
+        link.name ||= n.replace(/\.[^.]+$/, ''); $('browser').close(); changed();
+      })));
+    if (!$('browser').open) $('browser').showModal();
+  } catch (e) { say(e.message, true); }
+}
+
+// ── 최근 다운로드, 용량 ──────────────────────────────────────────────────────
+async function loadRecent() {
+  try { recent = await api('/api/downloads'); drawRecent(); }
+  catch (e) { $('recent').replaceChildren(el('p', { className: 'empty', textContent: e.message })); }
+}
+function drawRecent() {
+  $('recent').replaceChildren(...recent.map(f => {
+    const pic = f.image && !/\.heic$/i.test(f.name) ? el('img', { src: `/downloads/${encodeURIComponent(f.name)}`, alt: '', loading: 'lazy' })
+      : el('div', { className: 'doc', textContent: f.name.split('.').pop().toUpperCase() });
+    return el('button', { type: 'button', title: `${f.name} (${mb(f.size)})`, className: usedNames.has(f.name) ? 'used' : '',
+      onclick: () => { usedNames.add(f.name); drawRecent(); add(f.name, () => api('/api/downloads', { name: f.name })); } }, pic, el('span', { textContent: f.name }));
+  }));
+  if (!recent.length) $('recent').replaceChildren(el('p', { className: 'empty', textContent: 'Downloads에 올릴 만한 파일이 없습니다.' }));
+}
+function drawUsage() {
+  if (!usage) return;
+  const extra = [...S.images, S.thumb, ...S.files.filter(f => f.inBlog)].reduce((n, f) => n + (f?.size || 0), 0);
+  const left = usage.limit - usage.used - extra, box = $('usage');
+  box.hidden = false; box.classList.toggle('over', left < 0);
+  box.firstElementChild.textContent = left < 0 ? `블로그 용량이 ${mb(-left)} 넘칩니다` : `블로그 용량 ${mb(left)} 남음`;
+  box.lastElementChild.value = (usage.used + extra) / usage.limit;
+}
+const loadUsage = () => api('/api/usage').then(u => { usage = u; drawUsage(); }).catch(() => {});
+
+// ── 글 주소 ──────────────────────────────────────────────────────────────────
+// 제목에 영문이 있으면 제목에서, 없으면 파일 이름(261203_bruce1.PNG → bruce)에서 가져온다
+function suggestSlug() {
+  const clean = s => s.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+  const t = clean($('title').value);
+  if (/[a-z]{2}/.test(t)) return t.slice(0, 50).replace(/-$/, '');
+  for (const f of [...S.images, S.thumb, ...S.files]) {
+    if (!f) continue;
+    const n = clean(f.name.replace(/\.[^.]+$/, '').replace(/\[KOR\]/i, '').replace(/_?thumb$/i, '').replace(/^\d{6,8}[_-]?/, '').replace(/[_-]?\d+$/, ''));
+    if (/[a-z]{2}/.test(n) && !/^(img|image|screenshot|photo|kakaotalk)/.test(n)) return n.slice(0, 50);
+  }
+  return '';
+}
+function drawUrl() {
+  if (!S.slugTouched) $('slug').value = suggestSlug();
+  const [d, s] = [$('date').value, $('slug').value];
+  $('url').textContent = d && s ? `konsent.github.io/${d.replaceAll('-', '/')}/${s}/` : '';
+}
+
+// ── 그리기, 임시 저장 ────────────────────────────────────────────────────────
+function draw() { drawThumb(); drawImages(); drawFiles(); drawLinks(); drawUrl(); drawUsage(); }
+function changed() { draw(); save(); }
+const TEXT = ['title', 'content', 'slug', 'date'];
+function save() {
+  drawUrl();
+  const text = Object.fromEntries(TEXT.map(k => [k, $(k).value]));
+  localStorage.draft = JSON.stringify({ ...S, images: S.images.filter(x => !x.busy), files: S.files.filter(x => !x.busy), text, cat: cat() });
+}
+const cat = () => document.querySelector('[name=cat]:checked').value;
+async function restore() {
+  let d; try { d = JSON.parse(localStorage.draft); } catch { return; }
+  const alive = async m => m && await api(`/api/files/${m.id}`).then(() => m, () => null);
+  const [images, files, thumb, from] = await Promise.all([Promise.all(d.images.map(alive)), Promise.all(d.files.map(alive)), alive(d.thumb), alive(d.thumbFrom)]);
+  S = { ...blank(), images: images.filter(Boolean), files: files.filter(Boolean), links: d.links, thumb, thumbFrom: from, slugTouched: d.slugTouched };
+  TEXT.forEach(k => $(k).value = d.text[k] || '');
+  if (S.images.length || S.files.length || d.text.title || d.text.content) say('쓰던 글을 불러왔습니다');
+  else $('date').value = today();
+  document.querySelector(`[name=cat][value="${d.cat}"]`).checked = true;
+}
+function clearAll() {
+  S = blank(); thumbJob++; making = false; usedNames.clear();
+  TEXT.forEach(k => $(k).value = ''); $('date').value = today(); $('noPush').checked = false;
+  changed(); say();
+}
+
+// ── 올리기 ───────────────────────────────────────────────────────────────────
+function check() {
+  if ([...S.images, ...S.files].some(f => f.busy)) return ['파일을 아직 올리는 중입니다'];
+  if (making) return ['썸네일을 만드는 중입니다'];
+  if (!$('title').value.trim()) return ['제목을 입력하세요', 'title'];
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test($('slug').value)) return ['글 주소를 영문으로 입력하세요', 'slug'];
+  if (!$('date').value) return ['날짜를 고르세요', 'date'];
+  if (!S.images.length && !S.files.length && !$('content').value.trim() && !S.links.some(l => l.name && l.url)) return ['이미지나 본문을 넣으세요', 'content'];
+}
+function step(text, cls = 'now') { $('steps').querySelectorAll('.now').forEach(x => x.classList.remove('now')); $('steps').append(el('li', { className: cls, textContent: text })); }
+const ops = (...b) => $('pOps').replaceChildren(...b);
+const closeBtn = (text = '닫기') => el('button', { type: 'button', className: 'btn', textContent: text, onclick: () => $('progress').close() });
+
+async function publish() {
+  const bad = check();
+  if (bad) { say(bad[0], true); if (bad[1]) $(bad[1]).focus(); return; }
+  say(); $('steps').replaceChildren(); ops(); $('pTitle').textContent = '올리는 중입니다'; $('progress').showModal();
+  $('publish').disabled = true;
+  let result, error = '서버와 연결이 끊겼습니다. 글이 올라갔는지 블로그에서 확인하세요';
+  try {
+    const res = await fetch('/api/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      title: $('title').value, slug: $('slug').value, date: $('date').value, content: $('content').value, category: cat(),
+      images: S.images.map(m => m.id), thumb: S.thumb?.id, links: S.links, no_push: $('noPush').checked,
+      files: S.files.map(f => ({ id: f.id, label: f.label, asset: f.asset })) }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `서버 오류 ${res.status}`);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let buf = '';;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buf + value).split('\n'); buf = lines.pop();
+      for (const m of lines.map(l => JSON.parse(l))) { if (m.step) step(m.step); if (m.done) result = m.done; if (m.error) error = m.error; }
     }
-  });
+  } catch (e) { if (e.message) error = e.message; }
+  $('publish').disabled = false;
+  if (!result) { $('pTitle').textContent = '올리지 못했습니다'; step(error, 'err'); ops(closeBtn('돌아가서 고치기')); return; }
+  clearAll(); loadUsage(); loadRecent();
+  if (result.push_error) retryPush(result, result.push_error);
+  else if (!result.pushed) { $('pTitle').textContent = '저장했습니다'; step('다음 글을 올릴 때 함께 올라갑니다', ''); ops(closeBtn()); }
+  else follow(result);
 }
-
-function renderSelectedList() {
-  const el = document.getElementById('selectedList');
-  if (!selectedFiles.length) {
-    el.innerHTML = '<span class="empty">선택된 이미지 없음</span>';
+function retryPush(result, why) {
+  $('pTitle').textContent = '저장은 됐지만 보내지 못했습니다'; step(why, 'err');
+  const b = el('button', { type: 'button', className: 'btn go', textContent: '다시 보내기' });
+  b.onclick = async () => {
+    b.disabled = true; step('블로그로 다시 보내는 중');
+    try { result.sha = (await api('/api/push', {})).sha; follow(result); } catch (e) { retryPush(result, e.message); }
+  };
+  ops(b, closeBtn());
+}
+async function follow(result) {
+  $('pTitle').textContent = '블로그로 보냈습니다'; step('블로그에 반영되는 중 (3분 안팎, 창을 닫아도 됩니다)'); ops(closeBtn());
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 10000));
+    const { state } = await api(`/api/deploy/${result.sha}`).catch(() => ({ state: 'waiting' }));
+    if (state === 'waiting') continue;
+    if (state === 'success') {
+      $('pTitle').textContent = '블로그에 올라갔습니다'; step('반영 완료', '');
+      ops(el('a', { className: 'btn go', href: result.url, target: '_blank', rel: 'noopener', textContent: '글 보기', style: 'text-decoration:none' }), closeBtn());
+      say('블로그에 올라갔습니다');
+    } else { step(`GitHub 배포 상태: ${state}`, 'err'); say('배포가 끝나지 못했습니다. GitHub Actions를 확인하세요', true); }
     return;
   }
-
-  const thumbFiles   = selectedFiles.filter(f => /thumb/i.test(f.replace(/\.[^.]+$/, '')));
-  const contentFiles = selectedFiles.filter(f => !/thumb/i.test(f.replace(/\.[^.]+$/, '')));
-
-  let html = '';
-  thumbFiles.forEach(f => {
-    html += `<span class="sel-item thumb"><span class="dot"></span>${f}</span>`;
-  });
-  contentFiles.forEach((f, i) => {
-    html += `<span class="sel-item"><span class="dot"></span>${i+1}. ${f}</span>`;
-  });
-  el.innerHTML = html;
+  step('10분이 지나도 배포가 끝나지 않았습니다', 'err');
 }
 
-// ── 썸네일: 서버에서 Claude 가 주요 부분을 골라 손그림 테두리에 넣어 줌 ─────────
-let thumbMode = false, thumbFile = null, thumbReq = 0;
+// ── 이벤트 ───────────────────────────────────────────────────────────────────
+$('drop').onclick = () => $('picker').click();
+$('picker').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+$('thumbPicker').onchange = e => { addFiles(e.target.files, true); e.target.value = ''; };
+$('flip').onclick = () => { S.images.reverse(); changed(); };
+$('addLink').onclick = () => { S.links.push({ name: '', url: '' }); changed(); $('links').lastElementChild.querySelector('input').focus(); };
+$('bClose').onclick = () => $('browser').close();
+$('publish').onclick = publish;
+$('reset').onclick = e => {                                         // 한 번 더 눌러야 비워짐
+  const b = e.currentTarget;
+  if (b.dataset.sure) { delete b.dataset.sure; b.textContent = '비우기'; clearAll(); return; }
+  b.dataset.sure = 1; b.textContent = '정말 비울까요?';
+  setTimeout(() => { delete b.dataset.sure; b.textContent = '비우기'; }, 3000);
+};
+$('slug').oninput = () => { S.slugTouched = $('slug').value !== ''; save(); };
+['title', 'content', 'date'].forEach(k => $(k).oninput = save);
+$('cats').onchange = save;
 
-function toggleThumbMode() {
-  thumbMode = !thumbMode;
-  document.getElementById('thumbPickBtn').classList.toggle('on', thumbMode);
-  document.getElementById('imgGrid').classList.toggle('picking', thumbMode);
-}
+const hasFiles = e => !dragId && e.dataTransfer?.types.includes('Files');
+const onSlot = e => !!e.target.closest?.('#slot');
+addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); document.body.classList.add('dragging'); document.body.classList.toggle('on-thumb', onSlot(e)); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging', 'on-thumb'); });
+addEventListener('drop', e => { document.body.classList.remove('dragging', 'on-thumb'); if (!hasFiles(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files, onSlot(e)); });
+addEventListener('paste', e => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } });
+addEventListener('focus', loadRecent);
 
-async function setThumb(fname) {
-  toggleThumbMode();
-  clearThumb();
-  const req = thumbReq;            // 그 사이 해제하거나 다른 이미지를 고르면 이 결과는 버림
-  const name = document.getElementById('thumbName');
-  const submit = document.getElementById('submitBtn');
-  name.textContent = `${fname} 편집 중... (10초 안팎)`;
-  submit.disabled = true;          // 썸네일 없이 올라가는 것 방지
-  try {
-    const res = await fetch('/api/thumb', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ file: fname }),
-    });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `서버 오류 ${res.status}`);
-    const img = await createImageBitmap(await res.blob());
-    if (req !== thumbReq) return;
-    document.getElementById('thumbCanvas').getContext('2d').drawImage(img, 0, 0);
-    thumbFile = fname;
-    name.textContent = fname;
-  } catch (e) {
-    if (req === thumbReq) name.textContent = `썸네일 실패: ${e.message}`;
-  } finally {
-    if (req === thumbReq) submit.disabled = false;
-  }
-}
-
-function clearThumb() {
-  thumbReq++;
-  thumbFile = null;
-  document.getElementById('submitBtn').disabled = false;
-  document.getElementById('thumbCanvas').getContext('2d').reset();
-  document.getElementById('thumbName').textContent = '썸네일 없음';
-}
-
-// ── 첨부파일 탐색기 (photo/ 기준) ─────────────────────────────────────────────
-let browseTarget = null;
-
-function openBrowser(btn) {
-  browseTarget = btn.closest('.link-row');
-  document.getElementById('browser').showModal();
-  browse('');
-}
-
-async function browse(path) {
-  const data = await (await fetch(`/api/browse?path=${encodeURIComponent(path)}`)).json();
-  if (data.error) return alert(data.error);
-  const p = data.path;
-  document.getElementById('brPath').textContent = `photo/${p}`;
-  const list = document.getElementById('brList');
-  list.innerHTML = '';
-  const add = (label, onclick) => {
-    const el = document.createElement('div');
-    el.className = 'br-item';
-    el.textContent = label;
-    el.onclick = onclick;
-    list.appendChild(el);
-  };
-  const join = n => p ? `${p}/${n}` : n;
-  if (p) add('⬆ 상위 폴더', () => browse(p.split('/').slice(0, -1).join('/')));
-  data.dirs.forEach(d => add(`📁 ${d}`, () => browse(join(d))));
-  data.files.forEach(f => add(`📄 ${f}`, () => pickAttachment(join(f), f)));
-}
-
-function pickAttachment(rel, fname) {
-  const name = browseTarget.querySelector('.link-name');
-  browseTarget.querySelector('.link-url').value = '/photo/' + rel.split('/').map(encodeURIComponent).join('/');
-  if (!name.value.trim()) name.value = fname.replace(/\.[^.]+$/, '');
-  document.getElementById('browser').close();
-}
-
-// ── 업로드 ────────────────────────────────────────────────────────────────────
-async function submitPost() {
-  const title   = document.getElementById('title').value.trim();
-  const slug    = document.getElementById('slug').value.trim();
-  const date    = document.getElementById('date').value;
-  const content = document.getElementById('content').value.trim();
-  const noPush  = document.getElementById('noPush').checked;
-  const msg     = document.getElementById('statusMsg');
-  const btn     = document.getElementById('submitBtn');
-
-  // 유효성
-  if (!title) return showMsg('제목을 입력해주세요.', 'err');
-  if (!slug)  return showMsg('슬러그를 입력해주세요.', 'err');
-  if (!selectedFiles.length && !content)
-    return showMsg('이미지 또는 내용을 입력해주세요.', 'err');
-
-  btn.disabled = true;
-  showMsg('업로드 중...', 'ing');
-
-  try {
-    const res = await fetch('/api/create', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, category, slug, date, content,
-                             files: selectedFiles, no_push: noPush,
-                             links: getLinks(),
-                             thumb_data: thumbFile
-                               ? document.getElementById('thumbCanvas').toDataURL('image/jpeg', 0.9)
-                               : '' }),
-    });
-    const data = await res.json();
-
-    if (data.ok) {
-      showMsg(`✓ 완료! ${noPush ? '커밋만' : '커밋 + 푸시'} 성공`, 'ok');
-      // 초기화
-      document.getElementById('title').value   = '';
-      document.getElementById('slug').value    = '';
-      document.getElementById('content').value = '';
-      document.getElementById('linkRows').innerHTML = '';
-      addLinkRow();
-      selectedFiles = [];
-      clearThumb();
-      document.querySelectorAll('.img-tile.selected')
-        .forEach(t => t.classList.remove('selected'));
-      renderSelectedList();
-    } else {
-      showMsg(`오류: ${data.error}`, 'err');
-    }
-  } catch(e) {
-    showMsg(`서버 오류: ${e.message}`, 'err');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function showMsg(text, type) {
-  const el = document.getElementById('statusMsg');
-  el.textContent = text;
-  el.className   = `status-msg ${type}`;
-}
+$('date').value = today();
+restore().finally(draw);
+loadRecent(); loadUsage();
 </script>
 </body>
 </html>
