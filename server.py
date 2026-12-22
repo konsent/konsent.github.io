@@ -10,12 +10,14 @@ import glob
 import os
 import re
 import sys
+import tempfile
 from datetime import datetime
-from flask import Flask, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 
 # new_post.py 와 같은 폴더에 있어야 함
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from new_post import CATEGORIES, create_post, is_thumb
+from thumb import make_thumb
 
 app = Flask(__name__)
 REPO_ROOT   = os.path.dirname(os.path.abspath(__file__))
@@ -51,6 +53,22 @@ def serve_download(filename):
     return send_file(path)
 
 
+@app.route('/api/thumb', methods=['POST'])
+def api_thumb():
+    """Downloads 이미지 → Claude 가 주요 부분을 골라 만든 1:1 테두리 썸네일 (미리보기 PNG)"""
+    path = os.path.join(DOWNLOADS, os.path.basename(request.get_json()['file']))
+    if not os.path.isfile(path):
+        return jsonify({'error': '파일 없음'}), 404
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, 'thumb.png')
+            make_thumb(path, out)
+            with open(out, 'rb') as f:
+                return Response(f.read(), mimetype='image/png')
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/browse')
 def browse_photo():
     """photo/ 아래 폴더 탐색 (첨부파일 선택용). photo 밖으로는 못 나감"""
@@ -80,7 +98,7 @@ def api_create():
         date = datetime.strptime(data['date'], '%Y-%m-%d') if data.get('date') else None
         files = list(data.get('files', []))
 
-        # 브라우저 canvas 에서 만든 1:1 테두리 썸네일 → photo/ 에 저장
+        # /api/thumb 로 만든 1:1 테두리 썸네일 → photo/ 에 저장
         # 파일명이 'thumb'으로 끝나므로 new_post.process_files 가 preview 로 잡음
         thumb = data.get('thumb_data') or ''
         if thumb:

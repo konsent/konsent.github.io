@@ -2,7 +2,7 @@
 layout: post3
 title: "FASA Legion Renegade: Interceptor"
 date: 2026-12-21 00:00:00
-preview: /photo/Legion_Interceptor.webp
+preview: /photo/261221_interceptor_thumb.jpg
 published: true
 rules: "on"
 ---

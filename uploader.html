@@ -392,7 +392,7 @@
       <div class="thumb-side">
         <button type="button" id="thumbPickBtn" onclick="toggleThumbMode()">★ 썸네일 지정</button>
         <button type="button" onclick="clearThumb()">해제</button>
-        <span id="thumbName">버튼을 누른 뒤 이미지를 클릭하면<br>1:1 + 테두리 썸네일을 만듭니다</span>
+        <span id="thumbName">버튼을 누른 뒤 이미지를 클릭하면<br>Claude가 주요 부분을 골라 썸네일을 만듭니다</span>
       </div>
     </div>
   </div>
@@ -578,8 +578,8 @@ function renderSelectedList() {
   el.innerHTML = html;
 }
 
-// ── 썸네일: 가운데 1:1 크롭 + 흰 여백 + 검은 둥근 테두리 + 그림자 ─────────────
-let thumbMode = false, thumbFile = null;
+// ── 썸네일: 서버에서 Claude 가 주요 부분을 골라 손그림 테두리에 넣어 줌 ─────────
+let thumbMode = false, thumbFile = null, thumbReq = 0;
 
 function toggleThumbMode() {
   thumbMode = !thumbMode;
@@ -587,38 +587,37 @@ function toggleThumbMode() {
   document.getElementById('imgGrid').classList.toggle('picking', thumbMode);
 }
 
-function setThumb(fname) {
-  const img = new Image();
-  img.onload = () => {
-    drawThumb(img);
-    thumbFile = fname;
-    document.getElementById('thumbName').textContent = fname;
-  };
-  img.src = `/dl/${encodeURIComponent(fname)}`;
+async function setThumb(fname) {
   toggleThumbMode();
-}
-
-function drawThumb(img) {
-  // ponytail: 가운데 크롭이라 세로로 긴 박스아트는 위아래가 잘림. 여백 방식이 필요하면 여기만 바꾸면 됨
-  const S = 1000, M = 18, SH = 4, B = 14, R = 26;   // 크기, 바깥 여백, 그림자, 테두리 두께, 모서리
-  const g = document.getElementById('thumbCanvas').getContext('2d');
-  const frame = S - 2 * M - SH, x = M + B, w = frame - 2 * B;
-  g.reset();
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, S, S);
-  g.save();
-  Object.assign(g, { shadowColor: 'rgba(0,0,0,.45)', shadowBlur: 8, shadowOffsetX: SH, shadowOffsetY: SH, fillStyle: '#111' });
-  g.beginPath(); g.roundRect(M, M, frame, frame, R); g.fill();
-  g.restore();
-  g.save();
-  g.beginPath(); g.roundRect(x, x, w, w, R - B / 2); g.clip();
-  const s = Math.min(img.naturalWidth, img.naturalHeight);
-  g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, x, x, w, w);
-  g.restore();
+  clearThumb();
+  const req = thumbReq;            // 그 사이 해제하거나 다른 이미지를 고르면 이 결과는 버림
+  const name = document.getElementById('thumbName');
+  const submit = document.getElementById('submitBtn');
+  name.textContent = `${fname} 편집 중... (10초 안팎)`;
+  submit.disabled = true;          // 썸네일 없이 올라가는 것 방지
+  try {
+    const res = await fetch('/api/thumb', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ file: fname }),
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `서버 오류 ${res.status}`);
+    const img = await createImageBitmap(await res.blob());
+    if (req !== thumbReq) return;
+    document.getElementById('thumbCanvas').getContext('2d').drawImage(img, 0, 0);
+    thumbFile = fname;
+    name.textContent = fname;
+  } catch (e) {
+    if (req === thumbReq) name.textContent = `썸네일 실패: ${e.message}`;
+  } finally {
+    if (req === thumbReq) submit.disabled = false;
+  }
 }
 
 function clearThumb() {
+  thumbReq++;
   thumbFile = null;
+  document.getElementById('submitBtn').disabled = false;
   document.getElementById('thumbCanvas').getContext('2d').reset();
   document.getElementById('thumbName').textContent = '썸네일 없음';
 }
