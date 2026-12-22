@@ -9,9 +9,12 @@ url: "https://konsent.github.io" # the base hostname & protocol for your site
 
 # Build settings
 markdown: kramdown
+lang: ko_KR
 permalink: pretty
 timezone: Asia/Seoul
 future: true
+# 업로더 등 작업용 파일은 사이트에 올리지 않음
+exclude: [Gemfile, Gemfile.lock, vendor, README.md, urban.gemspec, server.py, new_post.py, thumb.py, main.py, uploader.html, pyproject.toml, uv.lock, nohup.out, __pycache__]
 sass:
   style: compressed
 

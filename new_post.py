@@ -127,7 +127,7 @@ def process_files(filenames: list, downloads_dir: str, photo_dir: str):
     # 숫자 순서로 정렬
     content_files.sort(key=sort_key)
 
-    img_tags = [f'<img src="/photo/{f}" width="1000">' for f in content_files]
+    img_tags = [f'<img src="/photo/{f}" width="1000" loading="lazy">' for f in content_files]
 
     # 썸네일 없으면 첫 번째 이미지를 preview로
     if not thumb_web and content_files:

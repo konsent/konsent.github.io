@@ -39,7 +39,6 @@ short: null
 <img src="/photo/Rebellion/221113_rebellion6.jpg" width="1000" loading="lazy">
 <img src="/photo/Rebellion/221113_rebellion7.jpg" width="1000" loading="lazy">
 <img src="/photo/Rebellion/221113_rebellion8.jpg" width="1000" loading="lazy">
-<img src="/photo/Rebellion/221113_rebellion9.jpg" width="1000" loading="lazy">
 <br/><br/>
 <img src="/photo/Rebellion/221128_rebellion_thumb.jpg" width="1000" loading="lazy">
 <img src="/photo/Rebellion/221128_rebellion1.jpg" width="1000" loading="lazy">

@@ -18,7 +18,19 @@
         gtag('config', 'G-CSE0M4Q6E6');
     </script>
 
-    {% seo %}
+    {% comment %} 글마다 본문 앞부분을 설명으로. 글자가 없는 만화는 사이트 설명 그대로 {% endcomment %}
+    {% capture seo %}{% seo %}{% endcapture %}
+    {% if page.layout == 'post' and page.description == nil %}
+      {% assign quote = '"' %}
+      {% assign desc = page.content | markdownify | strip_html | replace: quote, '' | replace: '\\', '' | normalize_whitespace | truncate: 120 | strip %}
+      {% if desc != '' %}
+        {% assign from = 'content="' | append: site.description | append: '"' %}
+        {% assign to = 'content="' | append: desc | append: '"' %}
+        {% assign seo = seo | replace: from, to %}
+      {% endif %}
+    {% endif %}
+    {{ seo }}
+    <meta property="og:image" content="{{ page.preview | default: '/photo/logo2.jpg' | absolute_url }}">
 
     {% include meta.html %}
     <meta name="google-site-verification" content="3a8mnssZmIM9tmDsJ0RXT2g3_5En9PNrSyrbnhO0xpo" />

@@ -7,7 +7,7 @@ published: true
 short: "on"
 ---
 
-<img src="/photo/240521_dune.jpgg" width="1000" loading="lazy">
+<img src="/photo/240521_dune.jpg" width="1000" loading="lazy">
 
 봉멘!!  <br>
 

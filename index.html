@@ -9,4 +9,17 @@ description: 혼자 또는 둘이서 즐긴 보드게임 단편 후기를 모아
   <p>하루하루 즐거운 보드게임 라이프! 우당탕탕 보드게임 일기장</p>
 </section>
 
+<input type="search" id="q" placeholder="제목 검색" aria-label="제목 검색">
+
 {% include preview.html %}
+
+<script>
+  document.getElementById('q').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    const cards = document.querySelectorAll('.column-33');
+    const row = cards[0].parentNode;      // 3개씩 나뉜 줄을 하나로 합쳐 결과가 빈칸 없이 붙게
+    row.style.flexWrap = 'wrap';
+    row.append(...cards);
+    cards.forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? '' : 'none');
+  });
+</script>
